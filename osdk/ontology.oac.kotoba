@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-2654
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.videoproductionstudio.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-2654")
+  (:iri-base "https://itonami.cloud/ns/video-production-studio#")
+
+  (class :video-production-studio/ProductionSession
+    (:extends [:kotoba/Resource])
+    (:implements [:video-production-studio/DomainGovernedArtifact])
+    (:primary-key :video-production-studio/sessionId)
+    (:required [:video-production-studio/sessionId :video-production-studio/sessionTitle :video-production-studio/scheduledStart :video-production-studio/scheduledEnd :video-production-studio/isRemote :video-production-studio/durationMinutes :video-production-studio/robotId])
+    (:invariant "For every ActorProposal whose governing GovernorPolicy has riskLevel 'high' or 'safety-critical', isApproved must be false until a human sig")
+    (:meaning "Enforces that no high or safety-critical action proceeds without human sign-off."))
+
+  (class :video-production-studio/FootageAsset
+    (:extends [:kotoba/Resource])
+    (:implements [:video-production-studio/DomainGovernedArtifact])
+    (:primary-key :video-production-studio/assetId)
+    (:required [:video-production-studio/assetId :video-production-studio/assetName :video-production-studio/fileSizeBytes :video-production-studio/durationSeconds :video-production-studio/rightsCleared :video-production-studio/recordedAt :video-production-studio/sessionId :video-production-studio/proposalId])
+    (:invariant "For every DeliveryRecord linked to a ProductionSession, all FootageAssets referenced by that session must have rightsCleared equal to true.")
+    (:meaning "Guarantees that no FootageAsset is included in a DeliveryRecord unless rights are cleared."))
+
+  (class :video-production-studio/RobotOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:video-production-studio/DomainGovernedArtifact])
+    (:primary-key :video-production-studio/robotId)
+    (:required [:video-production-studio/robotId :video-production-studio/robotModel :video-production-studio/isOperational :video-production-studio/lastCalibration :video-production-studio/batteryLevelPercent])
+    (:invariant "For every ActorProposal that proposes physical camera or lighting work, the target RobotOperator must have isOperational equal to true.")
+    (:meaning "Prevents dispatch of actions to non-operational robot units."))
+
+  (class :video-production-studio/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:video-production-studio/DomainGovernedArtifact])
+    (:primary-key :video-production-studio/policyId)
+    (:required [:video-production-studio/policyId :video-production-studio/policyName :video-production-studio/riskLevel :video-production-studio/requiresHumanSignoff :video-production-studio/isActive])
+    (:invariant "For every ProductionSession, scheduledEnd must be strictly after scheduledStart, and durationMinutes must be a positive integer.")
+    (:meaning "Ensures temporal consistency within a production session."))
+
+  (class :video-production-studio/DeliveryRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:video-production-studio/DomainGovernedArtifact])
+    (:primary-key :video-production-studio/deliveryId)
+    (:required [:video-production-studio/deliveryId :video-production-studio/deliveryVersion :video-production-studio/outputFormat :video-production-studio/isApproved :video-production-studio/deliveredAt :video-production-studio/sessionId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of a completed deliverable sent to a recipient, tracking version, format, and approval status."))
+
+  (class :video-production-studio/ActorProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:video-production-studio/DomainGovernedArtifact])
+    (:primary-key :video-production-studio/proposalId)
+    (:required [:video-production-studio/proposalId :video-production-studio/proposalDescription :video-production-studio/proposedAt :video-production-studio/isApproved :video-production-studio/confidenceScore :video-production-studio/policyId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An action proposed by the actor (human or AI agent) for the governor to evaluate and gate."))
+
+  (relation :video-production-studio/sessionContainsFootage
+    (:from :video-production-studio/ProductionSession)
+    (:to :video-production-studio/FootageAsset)
+    (:foreign-key :video-production-studio/sessionId))
+
+  (relation :video-production-studio/robotExecutedForSession
+    (:from :video-production-studio/RobotOperator)
+    (:to :video-production-studio/ProductionSession)
+    (:foreign-key :video-production-studio/robotId))
+
+  (relation :video-production-studio/governorPolicyGatesProposal
+    (:from :video-production-studio/GovernorPolicy)
+    (:to :video-production-studio/ActorProposal)
+    (:foreign-key :video-production-studio/policyId))
+
+  (relation :video-production-studio/sessionProducesDelivery
+    (:from :video-production-studio/ProductionSession)
+    (:to :video-production-studio/DeliveryRecord)
+    (:foreign-key :video-production-studio/sessionId))
+
+  (relation :video-production-studio/proposalReferencesFootage
+    (:from :video-production-studio/ActorProposal)
+    (:to :video-production-studio/FootageAsset)
+    (:foreign-key :video-production-studio/proposalId))
+
+  (action :video-production-studio/approve-footage-rights
+    (:target :video-production-studio/FootageAsset)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a footage asset as rights-cleared after verifying subject consent documentation."))
+
+  (action :video-production-studio/calibrate-robot-operator
+    (:target :video-production-studio/RobotOperator)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new calibration timestamp and resets the battery level check for the robot unit."))
+
+  (action :video-production-studio/submit-actor-proposal
+    (:target :video-production-studio/ActorProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new actor proposal for governor evaluation against active policies."))
+
+  (action :video-production-studio/finalize-delivery-record
+    (:target :video-production-studio/DeliveryRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a delivery record as approved and stamps the final delivery timestamp."))
+
+  (action :video-production-studio/activate-governor-policy
+    (:target :video-production-studio/GovernorPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a governor policy so it begins gating incoming actor proposals."))
+
+)
