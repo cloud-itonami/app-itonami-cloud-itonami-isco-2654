@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isco-2654" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isco-265-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.videoproductionstudio" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isco2654" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsco2654" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Independent Video Production Studio Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for an ISCO-08 2654 video production practice where a robot performs physical camera and lighting work under actor proposals and a Video Production Governor gates actions, with studio-owned t" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/video-production-studio-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISCO-2654 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISCO-2654: cloud-itonami-isco-2654" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.ShokugyoGyoseiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isco2654ToRepositoryAnchor",
+    "fromObject": "Isco2654SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isco2654ToCanonicalParent",
+    "fromObject": "Isco2654SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 9 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isco-2654-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProductionSession": "sessionId",
-  "FootageAsset": "assetId",
-  "RobotOperator": "robotId",
-  "GovernorPolicy": "policyId",
-  "DeliveryRecord": "deliveryId",
-  "ActorProposal": "proposalId"
+  "Isco2654SchemeEntry": "schemeEntryId",
+  "Isco2654ConceptNode": "conceptNodeId",
+  "Isco2654CrosswalkEdge": "crosswalkEdgeId",
+  "Isco2654Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "approve-footage-rights": {
-    "objectType": "FootageAsset",
-    "primaryKey": "assetId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isco2654SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "calibrate-robot-operator": {
-    "objectType": "RobotOperator",
-    "primaryKey": "robotId"
+  "register-concept-node": {
+    "objectType": "Isco2654ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "submit-actor-proposal": {
-    "objectType": "ActorProposal",
-    "primaryKey": "proposalId"
-  },
-  "finalize-delivery-record": {
-    "objectType": "DeliveryRecord",
-    "primaryKey": "deliveryId"
-  },
-  "activate-governor-policy": {
-    "objectType": "GovernorPolicy",
-    "primaryKey": "policyId"
+  "record-crosswalk-edge": {
+    "objectType": "Isco2654CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
