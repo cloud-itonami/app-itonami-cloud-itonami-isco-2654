@@ -8,14 +8,32 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace submitActorProposal {
+export namespace registerConceptNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidenceScore: {
-      displayName: 'ConfidenceScore';
+    canonicalLabel: {
+      displayName: 'CanonicalLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    classificationCode: {
+      displayName: 'ClassificationCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,35 +59,35 @@ export namespace submitActorProposal {
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
+    hierarchyDepth: {
+      displayName: 'HierarchyDepth';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'integer';
     };
-    policyId: {
-      displayName: 'PolicyId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    proposalDescription: {
-      displayName: 'ProposalDescription';
+    parentConceptCode: {
+      displayName: 'ParentConceptCode';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    proposalId: {
-      displayName: 'ProposalId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    proposedAt: {
-      displayName: 'ProposedAt';
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,16 @@ export namespace submitActorProposal {
   };
 
   /**
-   * Creates a new actor proposal for governor evaluation against active policies.
+   * Deterministically register a ISCO-2654 concept node from the official codebook.
    */
   export interface Params {
-    readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly classificationCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly conceptNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +123,15 @@ export namespace submitActorProposal {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved: ActionParam.PrimitiveType<'boolean'>;
+    readonly hierarchyDepth: ActionParam.PrimitiveType<'integer'>;
 
-    readonly policyId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly proposalDescription: ActionParam.PrimitiveType<'string'>;
+    readonly parentConceptCode?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly proposalId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly proposedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly schemeEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace submitActorProposal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new actor proposal for governor evaluation against active policies.
+     * Deterministically register a ISCO-2654 concept node from the official codebook.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: submitActorProposal.Params,
+      args: registerConceptNode.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<submitActorProposal.Params>,
+      args: ReadonlyArray<registerConceptNode.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Creates a new actor proposal for governor evaluation against active policies.
+ * Deterministically register a ISCO-2654 concept node from the official codebook.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
+ * @param {ActionParam.PrimitiveType<"string">} canonicalLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classificationCode
+ * @param {ActionParam.PrimitiveType<"string">} conceptNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isApproved
- * @param {ActionParam.PrimitiveType<"string">} [policyId]
- * @param {ActionParam.PrimitiveType<"string">} proposalDescription
- * @param {ActionParam.PrimitiveType<"string">} proposalId
- * @param {ActionParam.PrimitiveType<"timestamp">} proposedAt
+ * @param {ActionParam.PrimitiveType<"integer">} hierarchyDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [parentConceptCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [schemeEntryId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface submitActorProposal extends ActionDefinition<submitActorProposal.Signatures> {
+export interface registerConceptNode extends ActionDefinition<registerConceptNode.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'submitActorProposal';
-    description: 'Creates a new actor proposal for governor evaluation against active policies.';
-    displayName: 'Submit Actor Proposal';
+    apiName: 'registerConceptNode';
+    description: 'Deterministically register a ISCO-2654 concept node from the official codebook.';
+    displayName: 'Register Concept Node';
     modifiedEntities: {
-      ActorProposal: {
+      Isco2654ConceptNode: {
         created: true;
         modified: false;
       };
     };
-    parameters: submitActorProposal.ParamsDefinition;
-    rid: 'ri.action.submit-actor-proposal';
+    parameters: registerConceptNode.ParamsDefinition;
+    rid: 'ri.action.register-concept-node';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'submit-actor-proposal';
+    unsanitizedApiName: 'register-concept-node';
 
-    signatures: submitActorProposal.Signatures;
+    signatures: registerConceptNode.Signatures;
   };
-  apiName: 'submitActorProposal';
+  apiName: 'registerConceptNode';
   type: 'action';
-  unsanitizedApiName: 'submit-actor-proposal';
+  unsanitizedApiName: 'register-concept-node';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const submitActorProposal: submitActorProposal = {
-  apiName: 'submitActorProposal',
+export const registerConceptNode: registerConceptNode = {
+  apiName: 'registerConceptNode',
   type: 'action',
-  unsanitizedApiName: 'submit-actor-proposal',
+  unsanitizedApiName: 'register-concept-node',
   osdkMetadata: $osdkMetadata,
 };

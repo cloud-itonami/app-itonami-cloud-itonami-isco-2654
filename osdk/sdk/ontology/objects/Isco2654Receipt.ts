@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernorPolicy } from './GovernorPolicy.js';
-import type { FootageAsset } from './FootageAsset.js';
+import type { Isco2654SchemeEntry } from './Isco2654SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ActorProposal {
+export namespace Isco2654Receipt {
   export type PropertyKeys =
-    | 'confidenceScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'policyId'
-    | 'proposalDescription'
-    | 'proposalId'
-    | 'proposedAt'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly governingPolicy: $SingleLinkAccessor<GovernorPolicy>;
-    readonly referencedFootage: FootageAsset.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco2654SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +70,39 @@ export namespace ActorProposal {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PolicyId'
+     *   display name: 'ReceiptId'
      */
-    readonly policyId: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ProposalDescription'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly proposalDescription: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposalId'
+     *   display name: 'RootCid'
      */
-    readonly proposalId: $PropType['string'];
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposedAt'
+     *   display name: 'SchemeEntryId'
      */
-    readonly proposedAt: $PropType['timestamp'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace ActorProposal {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ActorProposal, ActorProposal.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco2654Receipt, Isco2654Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ActorProposal.Props = keyof ActorProposal.Props,
-  > = $Osdk.Instance<ActorProposal, OPTIONS, K>;
+    K extends keyof Isco2654Receipt.Props = keyof Isco2654Receipt.Props,
+  > = $Osdk.Instance<Isco2654Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ActorProposal.Props = keyof ActorProposal.Props,
+    K extends keyof Isco2654Receipt.Props = keyof Isco2654Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ActorProposal extends $ObjectTypeDefinition {
+export interface Isco2654Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ActorProposal';
-  primaryKeyApiName: 'proposalId';
+  apiName: 'Isco2654Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ActorProposal.ObjectSet;
-    props: ActorProposal.Props;
-    linksType: ActorProposal.Links;
-    strictProps: ActorProposal.StrictProps;
-    requiredProps: 'proposalId';
-    apiName: 'ActorProposal';
-    description: 'An action proposed by the actor (human or AI agent) for the governor to evaluate and gate.';
-    displayName: 'Actor Proposal';
+    objectSet: Isco2654Receipt.ObjectSet;
+    props: Isco2654Receipt.Props;
+    linksType: Isco2654Receipt.Links;
+    strictProps: Isco2654Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco2654Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-2654.';
+    displayName: 'ISCO-2654 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface ActorProposal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingPolicy: $ObjectMetadata.Link<GovernorPolicy, false>;
-      referencedFootage: $ObjectMetadata.Link<FootageAsset, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco2654SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'proposalId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +205,39 @@ export interface ActorProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'OntologyVerificationState'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PolicyId'
+       *   display name: 'ReceiptId'
        */
-      policyId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposalDescription'
+       *   display name: 'RepositoryAnchorId'
        */
-      proposalDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposalId'
+       *   display name: 'RootCid'
        */
-      proposalId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposedAt'
+       *   display name: 'SchemeEntryId'
        */
-      proposedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface ActorProposal extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ActorProposal';
+    rid: 'ri.Isco2654Receipt';
     status: 'ACTIVE';
-    titleProperty: 'proposalId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ActorProposal = {
+export const Isco2654Receipt = {
   type: 'object',
-  apiName: 'ActorProposal',
+  apiName: 'Isco2654Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'proposalId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ActorProposal',
+    rid: 'ri.Isco2654Receipt',
   },
-} satisfies ActorProposal & { internalDoNotUseMetadata: { rid: string } } as ActorProposal;
+} satisfies Isco2654Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco2654Receipt;
